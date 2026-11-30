@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +22,8 @@ import { LeadStatusLabelPipe, LeadStatusClassPipe } from '../../../+core/pipes/l
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
 })
-export class Inbox {
+export class Inbox implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly facade = inject(LeadsFacade);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -32,9 +40,9 @@ export class Inbox {
   readonly loading = this.facade.loading;
   readonly error = this.facade.error;
 
-  constructor() {
+  ngOnInit(): void {
     let initial = true;
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = readInboxQuery(params);
       const searchChanged = !initial && query.search !== this.query().search;
       if (JSON.stringify(query) !== JSON.stringify(this.query())) {

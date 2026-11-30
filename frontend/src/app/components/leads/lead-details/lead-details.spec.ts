@@ -145,11 +145,18 @@ describe('LeadDetails', () => {
     harness.detectChanges();
     expect(element().textContent).toContain('Sam Rivera');
     expect(element().querySelector('[role="alert"]')).toBeTruthy();
-    (element().querySelector('button') as HTMLButtonElement).click();
-    http.expectOne('/api/leads/lead-2').flush(lead);
+    const notes = element().querySelector('textarea')!;
+    notes.value = 'Keep this draft';
+    notes.dispatchEvent(new Event('input'));
+    const retry = Array.from(element().querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Retry activity history'),
+    )!;
+    retry.click();
+    http.expectNone('/api/leads/lead-2');
     historyRequest().flush([activity]);
     harness.detectChanges();
     expect(element().querySelector('ol')?.textContent).toContain('Called customer');
+    expect(element().querySelector('textarea')?.value).toBe('Keep this draft');
   });
   it('reloads from the API when recreated at the same URL, as on page refresh', async () => {
     await open();
@@ -177,6 +184,43 @@ describe('LeadDetails', () => {
     expect(element().textContent).toContain('Sam Rivera');
     expect(element().querySelector('ol')?.textContent).toContain('Called customer');
   });
+  it('logs a follow-up into the timeline without reloading and reads it again after navigation', async () => {
+    await open();
+    http.expectOne('/api/leads/lead-2').flush(lead);
+    historyRequest().flush([]);
+    harness.detectChanges();
+    const select = element().querySelector('select')!;
+    select.value = 'call';
+    select.dispatchEvent(new Event('change'));
+    const notes = element().querySelector('textarea')!;
+    notes.value = 'Booked a test drive';
+    notes.dispatchEvent(new Event('input'));
+    element()
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    harness.detectChanges();
+    const write = http.expectOne('/api/activities');
+    const saved = {
+      ...write.request.body,
+      createdAt: '2026-11-30T09:00:00Z',
+      salespersonName: 'Demo Salesperson',
+    };
+    write.flush(saved);
+    harness.detectChanges();
+    http.expectNone('/api/leads/lead-2');
+    expect(element().querySelector('ol')?.textContent).toContain('Booked a test drive');
+    expect(element().querySelector('textarea')?.value).toBe('');
+    await harness.navigateByUrl('/leads/lead-3');
+    http.expectOne('/api/leads/lead-3').flush({ ...lead, id: 'lead-3' });
+    historyRequest().flush([]);
+    await harness.navigateByUrl('/leads/lead-2');
+    http.expectOne('/api/leads/lead-2').flush(lead);
+    historyRequest().flush([saved]);
+    harness.detectChanges();
+    expect(element().querySelectorAll('ol li').length).toBe(1);
+    expect(element().querySelector('ol')?.textContent).toContain('Booked a test drive');
+  });
+
   it('cancels stale route requests and never shows the previous lead history', async () => {
     await open();
     const oldDetail = http.expectOne('/api/leads/lead-2');
