@@ -3,9 +3,12 @@
   "private": true,
   "scripts": {
     "dev": "concurrently --kill-others -n api,web \"npm run start --prefix backend\" \"npm run start --prefix frontend\"",
-    "setup": "npm install --prefix backend && npm install --prefix frontend",
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
     "build": "npm run build --prefix frontend",
-    "test:backend": "npm test --prefix backend"
+    "test:backend": "npm test --prefix backend",
+    "lint": "npm run lint --prefix frontend",
+    "format:check": "npm run format:check --prefix frontend",
+    "test": "npm run test:ci --prefix frontend && npm run test:backend"
   },
   "devDependencies": {
     "concurrently": "9.2.5"

@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { once } = require('node:events');
 const { createServer } = require('./server.cjs');
+const { resetDatabase } = require('./reset.cjs');
+const seed = require('./seed.json');
 
 test('validates activities, rejects duplicates, persists across restart', async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'keyloop-api-'));
@@ -18,9 +20,32 @@ test('validates activities, rejects duplicates, persists across restart', async 
   const post = (base, body) => fetch(`${base}/activities`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   try {
     let base = await start();
-    assert.equal((await fetch(`${base}/leads`).then(r => r.json())).length, 2);
+    assert.equal((await fetch(`${base}/leads`).then(r => r.json())).length, seed.leads.length);
+    const page = await fetch(`${base}/leads?_page=2&_limit=1`);
+    assert.equal(page.headers.get('X-Total-Count'), String(seed.leads.length));
+    assert.equal((await page.json())[0].id, 'lead-2');
+    const filtered = await fetch(`${base}/leads?q=Taylor&status=new`).then(r => r.json());
+    assert.deepEqual(filtered.map(lead => lead.id), ['lead-4']);
+    const sorted = await fetch(`${base}/leads?_sort=receivedAt&_order=asc`).then(r => r.json());
+    assert.equal(sorted[0].id, 'lead-4');
+    assert.equal((await fetch(`${base}/leads/lead-1`).then(r => r.json())).customerName, 'Alex Morgan');
+    assert.equal((await fetch(`${base}/leads/missing`)).status, 404);
+    assert.equal((await fetch(`${base}/activities?leadId=missing`)).status, 404);
+    const history = await fetch(`${base}/activities?leadId=lead-2`).then(r => r.json());
+    assert.deepEqual(history.map(activity => activity.id), ['activity-1', 'activity-2']);
+    assert.deepEqual(await fetch(`${base}/activities?leadId=lead-1`).then(r => r.json()), []);
+    for (const query of ['_page=0', '_page=abc', '_limit=101', '_limit=-1']) {
+      assert.equal((await fetch(`${base}/leads?${query}`)).status, 400);
+    }
+    assert.equal((await fetch(`${base}/leads/lead-1`, { method: 'DELETE' })).status, 405);
+    const malformed = await fetch(`${base}/activities`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' });
+    assert.equal(malformed.status, 400);
+    assert.equal((await malformed.json()).message, 'Malformed JSON request.');
     assert.equal((await post(base, {})).status, 400);
     const activity = { id: 'test-activity', leadId: 'lead-1', type: 'call', notes: 'Called customer' };
+    for (const invalid of [{ ...activity, notes: ' ' }, { ...activity, notes: 'a'.repeat(2001) }, { ...activity, type: 'invalid' }, { ...activity, id: '' }]) {
+      assert.equal((await post(base, invalid)).status, 400);
+    }
     assert.equal((await post(base, { ...activity, leadId: 'missing' })).status, 404);
     assert.equal((await post(base, activity)).status, 201);
     assert.equal((await post(base, activity)).status, 409);
@@ -29,6 +54,15 @@ test('validates activities, rejects duplicates, persists across restart', async 
     const saved = await fetch(`${base}/activities?leadId=lead-1`).then(r => r.json());
     assert.equal(saved.length, 1);
     assert.equal(saved[0].notes, activity.notes);
+    assert.equal(saved[0].salespersonName, 'Demo Salesperson');
+    assert.ok(Number.isFinite(Date.parse(saved[0].createdAt)));
+    // A second read models reopening or refreshing the browser.
+    assert.deepEqual(await fetch(`${base}/activities?leadId=lead-1`).then(r => r.json()), saved);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')), seed);
+    await new Promise(resolve => server.close(resolve));
+    resetDatabase(database);
+    base = await start();
+    assert.deepEqual(await fetch(`${base}/activities`).then(r => r.json()), seed.activities);
   } finally {
     if (server?.listening) await new Promise(resolve => server.close(resolve));
     fs.rmSync(directory, { recursive: true, force: true });
