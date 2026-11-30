@@ -14,9 +14,9 @@ import {
   of,
   skip,
 } from 'rxjs';
-import type { ApiError } from '../../+core/api/api-error';
+import type { ApiError } from '../../+core/model/api';
 import type { Activity, ActivitySubmission } from '../../+core/model/activity';
-import { idle, INITIAL_QUERY, Lead, LeadPage, LeadQuery, RequestState } from './leads.models';
+import { idle, INITIAL_QUERY, Lead, LeadPage, LeadQuery, RequestState } from '../../+core/model/lead';
 import { LeadsService } from './leads.service';
 
 export const LOAD_INBOX_ON_INIT = new InjectionToken<boolean>('LOAD_INBOX_ON_INIT', {

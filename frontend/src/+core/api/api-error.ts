@@ -1,11 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-export interface ApiError {
-  status: number;
-  code: 'network' | 'validation' | 'not-found' | 'conflict' | 'unavailable' | 'unexpected';
-  message: string;
-  retryable: boolean;
-}
+import type { ApiError } from '../model/api';
 
 export function normalizeApiError(error: unknown): ApiError {
   const status = error instanceof HttpErrorResponse ? error.status : -1;

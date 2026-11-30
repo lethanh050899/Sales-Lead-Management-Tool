@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { API_CONFIG } from '../../+core/api/api-config';
 import { LeadsService } from './leads.service';
+import { DIAGNOSTICS_ADAPTER } from '../../+core/diagnostics/diagnostics';
 
 const lead = {
   id: 'lead-1',
@@ -19,11 +20,14 @@ const lead = {
 describe('LeadsService', () => {
   let service: LeadsService;
   let http: HttpTestingController;
+  const record = vi.fn();
   beforeEach(() => {
+    record.mockReset();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: DIAGNOSTICS_ADAPTER, useValue: { record } },
         {
           provide: API_CONFIG,
           useValue: { baseUrl: '/custom-api/', readRetryCount: 1, readRetryDelayMs: 10 },
@@ -36,6 +40,38 @@ describe('LeadsService', () => {
   afterEach(() => {
     http.verify();
     vi.useRealTimers();
+  });
+
+  it('bounds oversized pagination and emits the same correlation ID as its HTTP header', () => {
+    service
+      .list({ search: 'private@example.com', status: '', page: -1, pageSize: 1000 })
+      .subscribe();
+    const request = http.expectOne((req) => req.url === '/custom-api/leads');
+    expect(request.request.params.get('_page')).toBe('1');
+    expect(request.request.params.get('_limit')).toBe('100');
+    const correlationId = request.request.headers.get('X-Correlation-ID');
+    expect(correlationId).toMatch(/^[0-9a-f-]{36}$/);
+    request.flush([]);
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ operation: 'leads.list', outcome: 'success', correlationId }),
+    );
+    expect(JSON.stringify(record.mock.calls)).not.toContain('private@example.com');
+  });
+
+  it('retains correlation ID across read retries and reports only the final outcome', async () => {
+    vi.useFakeTimers();
+    service.detail('lead-1').subscribe();
+    const first = http.expectOne('/custom-api/leads/lead-1');
+    const correlationId = first.request.headers.get('X-Correlation-ID');
+    first.flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(record).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(10);
+    const retry = http.expectOne('/custom-api/leads/lead-1');
+    expect(retry.request.headers.get('X-Correlation-ID')).toBe(correlationId);
+    retry.flush(lead);
+    expect(record).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ operation: 'leads.detail', outcome: 'success', correlationId }),
+    );
   });
 
   it('uses configured URL, filters, deterministic sort, pagination and total metadata', () => {
