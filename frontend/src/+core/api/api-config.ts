@@ -1,10 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
-export interface ApiConfig {
-  baseUrl: string;
-  readRetryCount: number;
-  readRetryDelayMs: number;
-}
+import type { ApiConfig } from '../model/api';
 
 export const API_CONFIG = new InjectionToken<ApiConfig>('API_CONFIG', {
   providedIn: 'root',

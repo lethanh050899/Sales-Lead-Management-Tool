@@ -10,7 +10,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LeadsFacade, LOAD_INBOX_ON_INIT } from '../../../+state/leads/leads.facade';
-import type { LeadQuery } from '../../../+state/leads/leads.models';
+import type { LeadQuery } from '../../../+core/model/lead';
 import { inboxQueryParams, LEAD_STATUSES, PAGE_SIZES, readInboxQuery } from './inbox-query';
 import { LeadStatusLabelPipe, LeadStatusClassPipe } from '../../../+core/pipes/lead-status.pipe';
 
