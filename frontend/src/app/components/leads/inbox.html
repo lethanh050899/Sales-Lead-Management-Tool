@@ -7,7 +7,7 @@
 </div>
 <section
   aria-label="Lead inbox filters"
-  class="mt-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_12rem_8rem_auto]"
+  class="mt-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_8rem_auto]"
 >
   <div class="min-w-0">
     <label for="lead-search" class="mb-1 block text-sm font-medium">Search leads</label>
@@ -20,7 +20,7 @@
       class="w-full rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-700"
     />
   </div>
-  <div>
+  <div hidden>
     <label for="lead-status" class="mb-1 block text-sm font-medium">Status</label>
     <select
       id="lead-status"
@@ -81,6 +81,7 @@
     @for (lead of leads(); track lead.id) {
       <article class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <span
+          hidden
           class="rounded-full px-3 py-1 text-sm font-medium"
           [class]="lead.status | leadStatusClass"
           >{{ lead.status | leadStatusLabel }}</span

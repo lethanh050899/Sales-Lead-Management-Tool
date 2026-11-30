@@ -67,7 +67,7 @@ test('1000 real mock-API leads remain bounded and responsive', async ({
     await expect(page.locator('article a').first()).toHaveText('Sample Customer 11');
     await page.locator('#page-size').selectOption('50');
     await expect(page.locator('article')).toHaveCount(50);
-    await page.locator('#lead-status').selectOption('qualified');
+    await page.goto('/leads?pageSize=50&status=qualified');
     await expect(page.getByRole('status')).toContainText('333 leads found');
     await page.locator('#lead-search').fill('Sample Customer 999');
     await expect(page.locator('article')).toHaveCount(1);

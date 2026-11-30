@@ -38,6 +38,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-semibold break-words">{{ lead.customerName }}</h2>
         <span
+          hidden
           class="rounded-full px-3 py-1 text-sm font-medium"
           [class]="lead.status | leadStatusClass"
           >{{ lead.status | leadStatusLabel }}</span
