@@ -5,6 +5,7 @@ import {
   inject,
   Injector,
   OnInit,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { ActivityType } from '../../../../../+core/model/activity';
@@ -19,6 +20,7 @@ import { LeadsFacade } from '../../../../../+state/leads/leads.facade';
 })
 export class ActivityForm implements OnInit {
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly facade = inject(LeadsFacade);
   readonly saveState = this.facade.saveState;
   readonly types: ActivityType[] = ['call', 'email', 'sms', 'visit', 'note'];
@@ -54,7 +56,12 @@ export class ActivityForm implements OnInit {
     if (this.saveState().status === 'loading') return;
     this.form.markAllAsTouched();
     const { type, notes } = this.form.getRawValue();
-    if (this.form.invalid || !type) return;
+    if (this.form.invalid || !type) {
+      this.host.nativeElement
+        .querySelector<HTMLElement>(this.form.controls.type.invalid ? 'select' : 'textarea')
+        ?.focus();
+      return;
+    }
     this.facade.saveActivity({ type, notes });
   }
 }

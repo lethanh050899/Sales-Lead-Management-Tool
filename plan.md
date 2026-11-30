@@ -98,6 +98,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 7. Complete accessibility and responsive interaction
 
+**Status:** Complete. Added skip navigation, route heading focus, consistent visible keyboard focus, minimum control height, first-invalid-field focus, and corrected muted-text contrast. Chromium keyboard flows and axe WCAG A/AA scans pass at desktop and 320px widths, with no horizontal overflow. Manual visual review and verification scope are documented in `docs/accessibility.md`.
+
 **Work:** Refine consistent spacing, typography, status labels, focus states, form feedback, and layouts. Ensure semantic structure, keyboard navigation, accessible labels, sufficient contrast, and screen-reader announcements for loading and save outcomes.
 
 **Acceptance criteria:** The inbox-to-save flow works with keyboard-only input and narrow screens, with visible focus and readable content. Automated accessibility checks and a manual review find no critical issues in the core flow.

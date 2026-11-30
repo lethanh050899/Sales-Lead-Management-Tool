@@ -9,7 +9,7 @@ import {
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LeadsFacade } from '../../../+state/leads/leads.facade';
+import { LeadsFacade, LOAD_INBOX_ON_INIT } from '../../../+state/leads/leads.facade';
 import type { LeadQuery } from '../../../+state/leads/leads.models';
 import { inboxQueryParams, LEAD_STATUSES, PAGE_SIZES, readInboxQuery } from './inbox-query';
 import { LeadStatusLabelPipe, LeadStatusClassPipe } from '../../../+core/pipes/lead-status.pipe';
@@ -17,7 +17,7 @@ import { LeadStatusLabelPipe, LeadStatusClassPipe } from '../../../+core/pipes/l
 @Component({
   selector: 'app-inbox',
   imports: [DatePipe, RouterLink, LeadStatusLabelPipe, LeadStatusClassPipe],
-  providers: [LeadsFacade],
+  providers: [LeadsFacade, { provide: LOAD_INBOX_ON_INIT, useValue: false }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
@@ -45,7 +45,7 @@ export class Inbox implements OnInit {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = readInboxQuery(params);
       const searchChanged = !initial && query.search !== this.query().search;
-      if (JSON.stringify(query) !== JSON.stringify(this.query())) {
+      if (initial || JSON.stringify(query) !== JSON.stringify(this.query())) {
         this.facade.setQuery(query, searchChanged);
       }
       initial = false;

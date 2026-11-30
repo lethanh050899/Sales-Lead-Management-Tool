@@ -1,6 +1,17 @@
 @import 'tailwindcss';
 
 @layer base {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 3px;
+  }
+  :where(button, input, select, textarea) {
+    min-height: 44px;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
   body {
     @apply m-0 bg-slate-100 font-sans text-slate-900;
   }
