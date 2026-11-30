@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BehaviorSubject,
@@ -12,11 +12,17 @@ import {
   throwError,
   timer,
   of,
+  skip,
 } from 'rxjs';
 import type { ApiError } from '../../+core/api/api-error';
 import type { Activity, ActivitySubmission } from '../../+core/model/activity';
 import { idle, INITIAL_QUERY, Lead, LeadPage, LeadQuery, RequestState } from './leads.models';
 import { LeadsService } from './leads.service';
+
+export const LOAD_INBOX_ON_INIT = new InjectionToken<boolean>('LOAD_INBOX_ON_INIT', {
+  providedIn: 'root',
+  factory: () => true,
+});
 
 @Injectable()
 export class LeadsFacade {
@@ -48,6 +54,7 @@ export class LeadsFacade {
   constructor() {
     this.queries
       .pipe(
+        skip(inject(LOAD_INBOX_ON_INIT) ? 0 : 1),
         switchMap(({ query, delay }) => {
           this.listValue.set({ status: 'loading', data: { items: [], total: 0 }, error: null });
           return (delay ? timer(delay) : of(0)).pipe(
@@ -194,8 +201,12 @@ export class LeadsFacade {
   }
 
   private mergeHistory(loaded: Activity[]) {
-    return [
-      ...new Map([...loaded, ...this.confirmed].map((item) => [item.id, item])).values(),
-    ].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    return [...new Map([...loaded, ...this.confirmed].map((item) => [item.id, item])).values()]
+      .filter((item) => item.leadId === this.selectedId())
+      .sort(
+        (a, b) =>
+          Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
   }
 }

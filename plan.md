@@ -78,6 +78,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 5. Implement lead details and activity timeline
 
+**Status:** Complete. Full lead information, local-time chronological history with ID tie-breaking, selected-lead filtering, loading/empty/error/not-found states, retries, and preserved inbox navigation are implemented. Routed HTTP tests verify direct navigation, recreation at the same URL, stale request cancellation, timeline ordering, and recovery.
+
 **Work:** Render complete lead information and an oldest-to-newest activity timeline. Include activity type, notes, timestamp, and salesperson attribution. Add empty timeline, loading, error, unknown lead, and back-navigation states.
 
 **Acceptance criteria:** Direct navigation and page refresh at a valid details URL work. Activities belong to the selected lead and have deterministic chronological ordering, including timestamp ties. Unknown leads show a clear recovery route to the inbox.
