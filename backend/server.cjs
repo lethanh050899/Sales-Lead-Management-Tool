@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const jsonServer = require('json-server');
+const { randomUUID } = require('node:crypto');
 
 function createServer(database = path.join(__dirname, 'db.json')) {
   if (!fs.existsSync(database)) fs.copyFileSync(path.join(__dirname, 'seed.json'), database);
@@ -8,7 +9,12 @@ function createServer(database = path.join(__dirname, 'db.json')) {
   const router = jsonServer.router(database);
   server.use((req, res, next) => {
     const started = Date.now();
-    res.on('finish', () => console.info(JSON.stringify({ method: req.method, resource: req.path.split('/')[1], status: res.statusCode, durationMs: Date.now() - started })));
+    const incoming = req.get('X-Correlation-ID');
+    const correlationId = typeof incoming === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(incoming) ? incoming : randomUUID();
+    res.setHeader('X-Correlation-ID', correlationId);
+    const resource = req.path.split('/')[1];
+    const operation = ['leads', 'activities', 'health'].includes(resource) ? `${req.method}.${resource}` : 'unknown';
+    res.on('finish', () => console.info(JSON.stringify({ operation, correlationId, outcome: res.statusCode < 400 ? 'success' : 'error', status: res.statusCode, durationMs: Date.now() - started })));
     next();
   });
   server.use(jsonServer.defaults({ logger: false }));
