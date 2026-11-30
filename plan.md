@@ -68,6 +68,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 4. Implement the lead inbox
 
+**Status:** Complete. Responsive Tailwind cards, debounced search, status filters, page-size selection, pagination, distinct empty/error states, and details-route navigation are implemented. URL query parameters survive the details/back round trip. Routed interaction tests verify controls, recovery, and query restoration. The details route currently provides a navigation shell; full details and history remain ticket 5.
+
 **Work:** Build responsive lead rows or cards with customer, vehicle, source, status, and received time. Add debounced search, status filters, pagination, newest-first ordering, and navigation to details. Preserve list query parameters when returning from a lead.
 
 **Acceptance criteria:** Users can browse, search, filter, and page through leads on mobile and desktop. Loading, empty inbox, no matches, and recoverable API errors have usable states. Selecting a lead opens the correct details route.

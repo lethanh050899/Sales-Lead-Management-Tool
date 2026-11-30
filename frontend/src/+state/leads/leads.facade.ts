@@ -103,11 +103,11 @@ export class LeadsFacade {
       .subscribe();
   }
 
-  setQuery(patch: Partial<LeadQuery>) {
+  setQuery(patch: Partial<LeadQuery>, debounce = false) {
     const query = { ...this.query(), ...patch };
     this.queryValue.set(query);
     // Push immediately to cancel the previous request before the debounce delay.
-    this.queries.next({ query, delay: 0 });
+    this.queries.next({ query, delay: debounce ? 300 : 0 });
   }
 
   search(value: string) {
