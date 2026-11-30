@@ -126,6 +126,20 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 **Dependencies:** Tickets 1–8.
 
+### 10. Bugfix: temporarily hide unreliable lead status UI
+
+**Problem:** Lead status is not working reliably. Temporarily hide its display and filter selection until the underlying behavior is corrected and verified.
+
+**Status:** Complete as a temporary UI workaround. Status badges are hidden in inbox cards and lead details, and the status dropdown is hidden. The underlying status issue remains unresolved.
+
+**Work:** Hide status badges and the status filter from visual display and keyboard/screen-reader navigation. Reflow the remaining search and page-size controls. Preserve existing status data and API behavior for future restoration. Update browser checks to avoid interacting with the hidden dropdown; exercise API filtering through URL parameters where needed.
+
+**Acceptance criteria:** Users see no lead status badge in the inbox or details and cannot select the status filter. Hidden controls receive no keyboard focus. Search, page-size selection, pagination, lead navigation, and activity logging continue to work on desktop and narrow screens. Existing status data is retained. Restore the status UI only after a separate fix verifies the underlying behavior.
+
+**Verification:** Unit tests, backend checks, lint, formatting, production build, and browser/accessibility checks pass. The performance check passes using URL-based filtering instead of the hidden dropdown.
+
+**Dependencies:** Tickets 4–7 and 9.
+
 ### AI Collaboration Narrative
 - **Guidance strategy:** How the developer translated the requirements into small implementation tickets, provided acceptance criteria, and guided architectural choices and repository conventions. Include the Angular frontend, persisted mock API, component file structure, shared models, and environment-controlled diagnostics.
 - **AI as a coworker across roles:** Describe how the developer used role-based discussions with AI to define related work, while retaining responsibility for scope, decisions, and acceptance. These are collaboration perspectives, not a claim that separate people or AI agents participated.
