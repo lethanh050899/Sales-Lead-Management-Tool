@@ -1,0 +1,116 @@
+{
+  "measuredAt": "2026-11-30",
+  "datasetSize": 1000,
+  "samples": 5,
+  "environment": {
+    "os": "win32 10.0.26100",
+    "cpu": "Intel(R) Core(TM) i7-14700KF",
+    "node": "v24.22.0",
+    "browser": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "mode": "Angular development server, no throttling, real temporary JSON Server via Playwright forwarding"
+  },
+  "inboxMs": [
+    210,
+    149,
+    161,
+    156,
+    149
+  ],
+  "detailMs": [
+    126,
+    116,
+    127,
+    119,
+    133
+  ],
+  "saveMs": 45,
+  "apiDurationMs": {
+    "leads.list": [
+      40.5,
+      12.4,
+      12.2,
+      11.8,
+      12,
+      21.4,
+      13.5,
+      9.5,
+      9.2,
+      20.7
+    ],
+    "leads.detail": [
+      19,
+      20.4,
+      15.2,
+      31.8,
+      42.8,
+      11.4
+    ],
+    "activities.list": [
+      18.8,
+      20.3,
+      14.3,
+      31.1,
+      42.1,
+      10.4
+    ],
+    "activities.save": [
+      16.3
+    ]
+  },
+  "responseCounts": [
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 10,
+      "count": 10,
+      "total": "1000"
+    },
+    {
+      "limit": 50,
+      "count": 50,
+      "total": "1000"
+    },
+    {
+      "limit": 50,
+      "count": 50,
+      "total": "333"
+    },
+    {
+      "limit": 50,
+      "count": 1,
+      "total": "1"
+    }
+  ]
+}

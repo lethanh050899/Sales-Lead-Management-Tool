@@ -65,6 +65,10 @@ First startup creates ignored `backend/db.json` from `backend/seed.json`. Writes
 
 ## Verify
 
+Console diagnostics are enabled for development and disabled for production builds. Configure `diagnostics.consoleEnabled` in `frontend/src/+core/environment/environment.ts` or `environment.production.ts`, then rebuild for the target environment.
+
+Performance and diagnostics: `npm run test:performance --prefix frontend` exercises 1,000 generated leads against an isolated real mock API. See [performance and observability](docs/performance-observability.md) for measured timings, safe correlation logs, build budgets, and the production adapter integration point.
+
 Browser accessibility and keyboard checks: `npm run test:a11y --prefix frontend` (install Chromium first with `cd frontend` then `npx playwright install chromium`). See [accessibility verification](docs/accessibility.md) for coverage, screenshots, and review limits.
 
 ```sh
@@ -74,7 +78,7 @@ npm run test:backend
 
 The integration test uses an isolated temporary database. Lockfiles are committed for each package; use `npm ci --prefix frontend` and `npm ci --prefix backend` for repeatable installs.
 
-Frontend components live in `frontend/src/app/components/leads`; API access lives in `frontend/src/+state/leads/leads.service.ts`. Each component uses separate `.ts`, `.spec.ts`, `.scss`, and `.html` files. Run unit tests with `npm test --prefix frontend -- --watch=false`. The development proxy forwards `/api` to port 3000. Production hosting needs an equivalent proxy and SPA route fallback. API diagnostics record method, resource, status, and duration without customer data.
+Frontend components live in `frontend/src/app/components/leads`; API access lives in `frontend/src/+state/leads/leads.service.ts`. Each component uses separate `.ts`, `.spec.ts`, `.scss`, and `.html` files. Run unit tests with `npm test --prefix frontend -- --watch=false`. The development proxy forwards `/api` to port 3000. Production hosting needs an equivalent proxy and SPA route fallback. API diagnostics record operation, outcome, correlation ID, status, and duration without customer data.
 
 This single-process local mock has no authentication or production concurrency guarantees. Full end-to-end browser tests and the remaining user journeys are future implementation tickets.
 

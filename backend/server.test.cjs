@@ -75,3 +75,29 @@ test('validates activities, rejects duplicates, persists across restart', async 
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('request diagnostics correlate safely without customer payloads or query strings', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'keyloop-logs-'));
+  const logs = [];
+  t.mock.method(console, 'info', line => logs.push(JSON.parse(line)));
+  const server = createServer(path.join(directory, 'db.json')).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const correlationId = '12345678-1234-4234-8234-123456789abc';
+    const result = await fetch(`${base}/leads?q=private@example.com`, { headers: { 'X-Correlation-ID': correlationId } });
+    await result.json();
+    assert.equal(result.headers.get('X-Correlation-ID'), correlationId);
+    const invalid = await fetch(`${base}/activities`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Correlation-ID': 'private@example.com' }, body: JSON.stringify({ notes: 'private customer notes' }) });
+    await invalid.json();
+    assert.match(invalid.headers.get('X-Correlation-ID'), /^[0-9a-f-]{36}$/);
+    assert.equal(logs.length, 2);
+    assert.equal(logs[0].correlationId, correlationId);
+    assert.equal(logs[1].outcome, 'error');
+    assert.ok(logs.every(log => typeof log.durationMs === 'number' && typeof log.operation === 'string'));
+    assert.ok(!JSON.stringify(logs).includes('private'));
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

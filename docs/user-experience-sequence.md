@@ -1,6 +1,6 @@
 # Planned user experience sequence
 
-This sequence describes the workflow in [plan.md](../plan.md). The inbox, feature state, HTTP services, lead details/history, and persisted activity form are implemented; full diagnostics remain planned.
+This sequence describes the workflow in [plan.md](../plan.md). The inbox, feature state, HTTP services, lead details/history, persisted activity form, and sanitized API diagnostics are implemented.
 
 ```mermaid
 sequenceDiagram
@@ -96,6 +96,6 @@ sequenceDiagram
     Service-->>State: Persisted history
     State-->>UI: Render chronological timeline
     Note over API,DB: Data survives browser refresh and local API restart
-    Note over State,Logs: Planned telemetry records operation, duration, outcome, and correlation ID
-    State-->>Logs: Load and save diagnostics without customer data or notes
+    Note over Service,Logs: Telemetry records operation, duration, outcome, and correlation ID
+    Service-->>Logs: Load and save diagnostics without customer data or notes
 ```

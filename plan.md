@@ -108,6 +108,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 8. Add performance safeguards and observability
 
+**Status:** Complete. Lazy routes, OnPush components, stable row identity, bounded inbox requests, injectable sanitized diagnostics, correlation propagation, and passing build budgets are verified. An isolated real-API browser check exercises 1,000 generated leads. Test environment, measured timings, adapter integration, and limitations are documented in `docs/performance-observability.md` and `docs/performance-baseline.json`.
+
 **Work:** Lazy-load the leads feature, use stable row identity and efficient Angular change detection, and keep list requests paginated. Add sanitized structured error reporting with operation, duration, outcome, and correlation ID. Record inbox/detail load times and activity-save outcomes through an injectable diagnostics adapter; use console output for the demo and document a production telemetry integration point.
 
 **Acceptance criteria:** A generated dataset of at least 1,000 leads remains paginated and usable. No request fetches the complete lead collection for inbox rendering. Build size budgets are configured and pass. Slow or failed requests produce useful diagnostics without logging customer contact information, messages, or activity notes. Document the test environment and measured load timings.
