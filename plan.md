@@ -88,6 +88,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 6. Implement persisted activity logging
 
+**Status:** Complete. A separate reactive activity-form component validates type and trimmed notes, identifies the demo salesperson, disables inputs during saves, retains failed submissions, announces outcomes, and resets only after confirmation. Unchanged retries reuse the submission ID and reconcile duplicates. UI tests cover logging, timeline updates, navigation, validation, and failures; backend integration tests verify restart persistence.
+
 **Work:** Add a reactive form with activity type and notes, inline validation, and a clearly identified demo salesperson. Disable duplicate submissions while saving, retain input on failure, and append the server-confirmed activity on success. Reset the form only after a successful save and announce the outcome accessibly.
 
 **Acceptance criteria:** A salesperson can log a follow-up and see it in the timeline without a full page reload. The entry survives navigation, refresh, and mock server restart. Invalid input is blocked, failed saves retain input, and retrying a submission does not create duplicates.

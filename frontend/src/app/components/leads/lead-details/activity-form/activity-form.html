@@ -1,0 +1,89 @@
+<section
+  aria-labelledby="log-activity-heading"
+  class="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+>
+  <h2 id="log-activity-heading" class="text-2xl font-semibold">Log a follow-up</h2>
+  <p class="mt-2 text-sm text-slate-600">Logging as <strong>Demo Salesperson</strong></p>
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    [attr.aria-busy]="saveState().status === 'loading'"
+    class="mt-5 space-y-4"
+  >
+    <div>
+      <label for="activity-type" class="mb-1 block font-medium"
+        >Activity type <span class="text-sm text-slate-500">(required)</span></label
+      >
+      <select
+        id="activity-type"
+        formControlName="type"
+        aria-describedby="activity-type-error"
+        [attr.aria-invalid]="form.controls.type.touched && form.controls.type.invalid"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-60 sm:max-w-xs"
+      >
+        <option value="">Select an activity type</option>
+        @for (type of types; track type) {
+          <option [value]="type">
+            {{ type === 'sms' ? 'SMS' : type.charAt(0).toUpperCase() + type.slice(1) }}
+          </option>
+        }
+      </select>
+      <p id="activity-type-error" class="mt-1 text-sm text-red-700">
+        @if (form.controls.type.touched && form.controls.type.invalid) {
+          Choose an activity type.
+        }
+      </p>
+    </div>
+    <div>
+      <label for="activity-notes" class="mb-1 block font-medium"
+        >Notes <span class="text-sm text-slate-500">(required)</span></label
+      >
+      <textarea
+        id="activity-notes"
+        formControlName="notes"
+        rows="4"
+        aria-describedby="activity-notes-hint activity-notes-error"
+        [attr.aria-invalid]="form.controls.notes.touched && form.controls.notes.invalid"
+        class="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-60"
+        placeholder="For example: Called customer to arrange a test drive"
+      ></textarea>
+      <p id="activity-notes-hint" class="mt-1 text-sm text-slate-500">
+        Enter 1–2000 characters, excluding leading and trailing spaces.
+      </p>
+      <p id="activity-notes-error" class="mt-1 text-sm text-red-700">
+        @if (form.controls.notes.touched && form.controls.notes.hasError('required')) {
+          Enter follow-up notes.
+        }
+        @if (form.controls.notes.touched && form.controls.notes.hasError('maxlength')) {
+          Notes must be 2000 characters or fewer.
+        }
+      </p>
+    </div>
+    <button
+      type="submit"
+      [disabled]="saveState().status === 'loading'"
+      class="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+    >
+      {{
+        saveState().status === 'loading'
+          ? 'Saving…'
+          : saveState().status === 'error'
+            ? 'Try saving again'
+            : 'Save activity'
+      }}
+    </button>
+    <div aria-live="polite" aria-atomic="true">
+      @if (saveState().status === 'loading') {
+        <p class="text-sm text-slate-600">Saving activity…</p>
+      }
+      @if (saveState().status === 'success') {
+        <p class="text-sm text-emerald-800">Activity saved. The timeline has been updated.</p>
+      }
+    </div>
+    @if (saveState().status === 'error') {
+      <p role="alert" class="text-sm text-red-700">
+        {{ saveState().error?.message }} Your notes have been kept.
+      </p>
+    }
+  </form>
+</section>

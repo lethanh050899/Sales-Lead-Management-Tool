@@ -1,6 +1,6 @@
 # Sales lead workflow
 
-Inbox loading and the mock API are implemented. Details and activity form screens are planned.
+The inbox, lead details, activity timeline, reactive activity form, and persisted mock API are implemented.
 
 ```mermaid
 flowchart TD
@@ -11,10 +11,10 @@ flowchart TD
     E --> F[Display newest leads]
     D -->|Read failure| G[Error and retry]
     G --> B
-    F --> H[Select lead - planned UI]
+    F --> H[Select lead]
     H --> I[GET lead and chronological activities]
     I --> J[Show details and timeline]
-    J --> K[Enter activity - planned UI]
+    J --> K[Enter activity]
     K --> L{Valid form?}
     L -->|No| K
     L -->|Yes| M[POST activity with stable submission ID]

@@ -31,6 +31,7 @@ export class LeadsFacade {
   private readonly queries = new BehaviorSubject({ query: { ...INITIAL_QUERY }, delay: 0 });
   private readonly selection = new Subject<string>();
   private readonly cancelSave = new Subject<void>();
+  private readonly cancelHistoryRetry = new Subject<void>();
   private pending: ActivitySubmission | null = null;
   private confirmed: Activity[] = [];
 
@@ -136,6 +137,28 @@ export class LeadsFacade {
     this.selection.next(id);
   }
 
+  retryHistory() {
+    const id = this.selectedId();
+    if (!id) return;
+    this.cancelHistoryRetry.next();
+    this.historyValue.set({ status: 'loading', data: this.history().data, error: null });
+    this.api
+      .activities(id)
+      .pipe(
+        takeUntil(this.cancelHistoryRetry),
+        takeUntil(this.selection),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (loaded) => {
+          const data = this.mergeHistory(loaded);
+          this.historyValue.set({ status: data.length ? 'success' : 'empty', data, error: null });
+        },
+        error: (error: ApiError) =>
+          this.historyValue.set({ status: 'error', data: this.history().data, error }),
+      });
+  }
+
   saveActivity(input: Omit<ActivitySubmission, 'id' | 'leadId'>) {
     const leadId = this.selectedId();
     if (!leadId || this.saveState().status === 'loading') return;
@@ -156,7 +179,14 @@ export class LeadsFacade {
       });
       return;
     }
-    this.pending = { ...input, notes: input.notes.trim(), leadId, id: crypto.randomUUID() };
+    if (!(
+      this.pending &&
+      this.pending.leadId === leadId &&
+      this.pending.type === input.type &&
+      this.pending.notes === input.notes.trim()
+    )) {
+      this.pending = { ...input, notes: input.notes.trim(), leadId, id: crypto.randomUUID() };
+    }
     this.submitPending();
   }
 
