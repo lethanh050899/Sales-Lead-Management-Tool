@@ -1,0 +1,116 @@
+# Sales Lead Management Tool — Implementation Plan
+
+## Goal
+
+Build a lightweight Angular web application that demonstrates how dealership salespeople review incoming website leads, inspect customer and vehicle information, and record follow-up activities that remain available after a page refresh.
+
+## Scope and technical approach
+
+- Use Angular with TypeScript, standalone components, reactive forms, and feature-based organization. Choose a supported Angular version when implementation starts and pin dependencies.
+- Provide a lead inbox and a routed details page at `/leads/:leadId`, with a chronological activity timeline and an activity logging form.
+- Mock the backend with a local JSON server and a seeded JSON database. Persist activity writes to the database file across browser refreshes and local server restarts. Keep the seed separate from the working database and offer an explicit reset command.
+- Place all HTTP access behind typed services and an API configuration boundary so a real backend can replace the mock without changing presentation components.
+- Use a small feature-level state layer for loading, selected lead, filters, and mutations. Add a larger state library only if application complexity warrants it.
+- Include realistic fictional customer data. Authentication, production deployment, automated lead ingestion, and multi-user synchronization are outside this demonstration's scope.
+
+## User experience
+
+1. Open the inbox to see leads ordered by newest received first, with customer name, vehicle interest, source, status, and received time.
+2. Search and filter the inbox, then select a lead to open its full details.
+3. Review customer contact information, vehicle interest, original message, and follow-up activities ordered oldest to newest with timestamps and salesperson attribution.
+4. Choose an activity type, enter notes, and submit. Show saving feedback, then display the saved activity in the timeline.
+5. Refresh the page or reopen the lead to verify the activity remains available. If saving fails, retain the form contents and allow a deliberate retry.
+
+## Data and API contract
+
+| Entity | Fields |
+| --- | --- |
+| Lead | `id`, `customerName`, `email`, `phone`, `vehicleInterest`, `message`, `source`, `status`, `receivedAt` |
+| Activity | `id`, `leadId`, `type`, `notes`, `createdAt`, `salespersonName` |
+
+- Use stable string identifiers and ISO 8601 UTC timestamps; display timestamps in the user's local timezone.
+- Start with activity types `call`, `email`, `sms`, `visit`, and `note`; validate required type and trimmed notes with a documented length limit.
+- Support paginated lead reads with search, status filtering, and deterministic sorting; lead lookup by ID; activities filtered by lead ID and ordered by creation time; and activity creation.
+- Document concrete endpoint paths and query syntax against the selected mock server version. Return a not-found response for unknown leads and reject invalid activity payloads at the mock boundary.
+- Generate an activity ID once per submission and reject duplicate IDs at the mock boundary, making retries safe without creating duplicate entries.
+
+## Implementation tickets
+
+### 1. Establish Angular project and development workflow
+
+**Work:** Inspect any existing project conventions, scaffold or adapt the Angular application, configure strict TypeScript, routing, linting, formatting, and test scripts. Define feature folders for leads, shared UI, and core infrastructure. Document local startup commands.
+
+**Acceptance criteria:** A fresh checkout can install dependencies and start the application using documented commands. The application shell renders, and build, lint, and initial test commands pass.
+
+**Dependencies:** None.
+
+### 2. Implement mock API, seed data, and durable local storage
+
+**Work:** Configure the local JSON server, a representative fictional dataset, separate seed and working database files, reset tooling, and a combined development startup command. Implement and document the data contract, pagination, filtering, sorting, input validation, and duplicate-ID handling.
+
+**Acceptance criteria:** API requests can list and retrieve leads, list a lead's activities, and create a valid activity. Invalid requests and unknown lead references fail predictably. Saved activities survive refreshes and mock server restarts. Reset restores seed data only when explicitly invoked.
+
+**Dependencies:** Ticket 1.
+
+### 3. Build typed data access and feature state
+
+**Work:** Add domain models, injectable API configuration, typed HTTP services, and feature state for list queries, detail reads, activity reads, and saves. Normalize errors for the UI, cancel stale search requests, and clean up subscriptions. Retry only appropriate transient read failures; preserve submission IDs for deliberate write retries.
+
+**Acceptance criteria:** Components access data through services. Loading, success, empty, and error states are explicit. A stale request cannot overwrite newer search results. Focused tests cover error mapping and request/state behavior.
+
+**Dependencies:** Tickets 1–2.
+
+### 4. Implement the lead inbox
+
+**Work:** Build responsive lead rows or cards with customer, vehicle, source, status, and received time. Add debounced search, status filters, pagination, newest-first ordering, and navigation to details. Preserve list query parameters when returning from a lead.
+
+**Acceptance criteria:** Users can browse, search, filter, and page through leads on mobile and desktop. Loading, empty inbox, no matches, and recoverable API errors have usable states. Selecting a lead opens the correct details route.
+
+**Dependencies:** Ticket 3.
+
+### 5. Implement lead details and activity timeline
+
+**Work:** Render complete lead information and an oldest-to-newest activity timeline. Include activity type, notes, timestamp, and salesperson attribution. Add empty timeline, loading, error, unknown lead, and back-navigation states.
+
+**Acceptance criteria:** Direct navigation and page refresh at a valid details URL work. Activities belong to the selected lead and have deterministic chronological ordering, including timestamp ties. Unknown leads show a clear recovery route to the inbox.
+
+**Dependencies:** Ticket 3; integrate with Ticket 4.
+
+### 6. Implement persisted activity logging
+
+**Work:** Add a reactive form with activity type and notes, inline validation, and a clearly identified demo salesperson. Disable duplicate submissions while saving, retain input on failure, and append the server-confirmed activity on success. Reset the form only after a successful save and announce the outcome accessibly.
+
+**Acceptance criteria:** A salesperson can log a follow-up and see it in the timeline without a full page reload. The entry survives navigation, refresh, and mock server restart. Invalid input is blocked, failed saves retain input, and retrying a submission does not create duplicates.
+
+**Dependencies:** Tickets 2–3 and 5.
+
+### 7. Complete accessibility and responsive interaction
+
+**Work:** Refine consistent spacing, typography, status labels, focus states, form feedback, and layouts. Ensure semantic structure, keyboard navigation, accessible labels, sufficient contrast, and screen-reader announcements for loading and save outcomes.
+
+**Acceptance criteria:** The inbox-to-save flow works with keyboard-only input and narrow screens, with visible focus and readable content. Automated accessibility checks and a manual review find no critical issues in the core flow.
+
+**Dependencies:** Tickets 4–6.
+
+### 8. Add performance safeguards and observability
+
+**Work:** Lazy-load the leads feature, use stable row identity and efficient Angular change detection, and keep list requests paginated. Add sanitized structured error reporting with operation, duration, outcome, and correlation ID. Record inbox/detail load times and activity-save outcomes through an injectable diagnostics adapter; use console output for the demo and document a production telemetry integration point.
+
+**Acceptance criteria:** A generated dataset of at least 1,000 leads remains paginated and usable. No request fetches the complete lead collection for inbox rendering. Build size budgets are configured and pass. Slow or failed requests produce useful diagnostics without logging customer contact information, messages, or activity notes. Document the test environment and measured load timings.
+
+**Dependencies:** Tickets 3–6.
+
+### 9. Verify the complete experience and document handover
+
+**Work:** Add focused unit tests for validation and state transitions, API integration checks for durable writes and invalid requests, and end-to-end tests for inbox → details → log activity → refresh. Exercise empty data, unknown leads, read failures, save failures, and safe retries. Add CI for build, lint, and automated checks, plus a README covering architecture, startup, database reset, diagnostics, limitations, and migration to a real API.
+
+**Acceptance criteria:** Required checks pass in CI. The main user journey proves persistence through refresh, and an integration check proves persistence through server restart. Failure cases provide recovery without losing entered notes. A new developer can run and verify the demo using the README.
+
+**Dependencies:** Tickets 1–8.
+
+## Definition of done
+
+- All three core requirements work together: lead inbox, complete lead details with chronological history, and persisted follow-up logging.
+- The experience supports responsive layouts, keyboard access, explicit loading/error states, and recovery from failed saves.
+- Typed boundaries, feature organization, pagination, safe mutation handling, and sanitized diagnostics address maintainability, scalability, performance, reliability, and observability.
+- Build, lint, relevant automated tests, and documented manual checks pass; mock-environment limitations are clear.

@@ -1,0 +1,10 @@
+{
+  "name": "sales-leads-mock-api",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "reset": "node reset.cjs",
+    "test": "node --test"
+  },
+  "dependencies": { "json-server": "0.17.4" }
+}
