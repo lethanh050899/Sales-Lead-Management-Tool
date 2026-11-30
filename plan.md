@@ -118,11 +118,39 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 9. Verify the complete experience and document handover
 
+**Status:** Complete. `npm run verify` passes locally: lint, formatting, 62 frontend tests, 2 backend integration tests, production build budgets, and 10 browser checks. Real-backend journeys prove navigation/refresh/restart persistence and safe recovery after rejected saves or lost responses. GitHub Actions and report artifacts are configured; hosted CI confirmation awaits the first push/run. Startup, architecture, reset, diagnostics, limitations, and real API migration are documented in `README.md` and `docs/real-api-migration.md`.
+
 **Work:** Add focused unit tests for validation and state transitions, API integration checks for durable writes and invalid requests, and end-to-end tests for inbox → details → log activity → refresh. Exercise empty data, unknown leads, read failures, save failures, and safe retries. Add CI for build, lint, and automated checks, plus a README covering architecture, startup, database reset, diagnostics, limitations, and migration to a real API.
 
 **Acceptance criteria:** Required checks pass in CI. The main user journey proves persistence through refresh, and an integration check proves persistence through server restart. Failure cases provide recovery without losing entered notes. A new developer can run and verify the demo using the README.
 
 **Dependencies:** Tickets 1–8.
+
+### AI Collaboration Narrative
+- **Guidance strategy:** How the developer translated the requirements into small implementation tickets, provided acceptance criteria, and guided architectural choices and repository conventions. Include the Angular frontend, persisted mock API, component file structure, shared models, and environment-controlled diagnostics.
+- **AI as a coworker across roles:** Describe how the developer used role-based discussions with AI to define related work, while retaining responsibility for scope, decisions, and acceptance. These are collaboration perspectives, not a claim that separate people or AI agents participated.
+  - **BA/PO perspective:** Clarify salespeople's needs, map the inbox-to-follow-up journey, define scope and priorities, and split requirements into tickets with testable acceptance criteria. Explain how the developer reviewed the proposed work against the original business goal.
+  - **QA perspective:** Identify normal flows, edge cases, and failure scenarios; turn acceptance criteria into unit, API, and browser checks; and use findings to define corrective work. Examples include pagination mismatches, unknown leads, lost save responses, retained notes, and duplicate prevention.
+  - **Tech Lead perspective:** Discuss architecture and implementation tradeoffs, define component/service/state boundaries and shared models, and identify work for scalability, reliability, accessibility, performance, and observability. Explain how the developer refined conventions such as separate component files, lifecycle initialization, and environment-controlled logging.
+  - **Connecting the roles:** Show how business requirements informed technical tasks, QA findings fed back into ticket refinement, and the developer evaluated AI suggestions before accepting changes. Use examples supported by the project history rather than inventing role-specific conversations.
+- **Verification and refinement:** How generated changes were reviewed against requirements and tested before acceptance. Describe concrete refinements, such as correcting the page-size/API mismatch, retaining activity submission IDs on retries, and fixing accessibility contrast and focus issues.
+- **Final code quality:** How strict typing, service/state boundaries, linting, formatting, unit tests, API integration tests, browser journeys, accessibility checks, performance measurements, and build budgets supported the final result. Distinguish local verification from hosted CI results and state remaining review limits.
+
+**Acceptance criteria:** The README contains the named section with specific examples from this project. It accurately describes the collaboration and verification evidence, identifies developer decisions and AI assistance, and avoids claiming reviews or CI runs that did not occur. The narrative should be reviewed by the developer to ensure it reflects their own experience.
+
+### Core business logic test suite
+
+Maintain a repeatable suite that validates observable business behavior:
+
+- **Lead discovery:** Pagination bounds and total counts, search/status filtering, newest-first sorting, safe query defaults, and cancellation of stale requests.
+- **Lead details and history:** Correct selected-lead association, unknown-lead handling, empty histories, chronological ordering, and deterministic timestamp ties.
+- **Activity validation:** Required supported activity type, nonblank trimmed notes, the 2000-character limit, and valid lead references.
+- **Saving and retries:** Duplicate-submit prevention, stable submission IDs for unchanged retries, duplicate conflict reconciliation, retained input on failure, and timeline updates/form reset only after confirmed success.
+- **Persistence:** Saved activities survive navigation, browser refresh, and an API restart; normal startup preserves data, and reset restores the seed only when explicitly invoked.
+
+Use focused unit/state tests for validation and transitions, HTTP integration tests for API rules and durable storage, and real-backend browser tests for the complete inbox-to-save journey and failure recovery. Isolate test data from the developer's working database.
+
+**Acceptance criteria:** Tests assert expected results and failure behavior rather than merely mirroring implementation. `npm test` runs the unit/API suites, `npm run test:e2e` runs browser checks, and `npm run verify` runs the full validation pipeline. CI executes these checks and retains browser failure reports. Document coverage and any gaps in the README; verify the hosted CI outcome once a run is available.
 
 ## Definition of done
 
