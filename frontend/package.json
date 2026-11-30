@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:ci": "ng test --watch=false",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test accessibility.spec.ts",
+    "test:performance": "playwright test performance.spec.ts"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

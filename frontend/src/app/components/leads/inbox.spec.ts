@@ -2,7 +2,7 @@
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject } from 'rxjs';
-import type { LeadPage } from '../../../+state/leads/leads.models';
+import type { LeadPage } from '../../../+core/model/lead';
 import { LeadsService } from '../../../+state/leads/leads.service';
 import { routes } from '../../app.routes';
 import { Inbox } from './inbox';

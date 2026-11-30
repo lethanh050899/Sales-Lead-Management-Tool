@@ -1,5 +1,5 @@
 import type { ParamMap, Params } from '@angular/router';
-import { INITIAL_QUERY, LeadQuery } from '../../../+state/leads/leads.models';
+import { INITIAL_QUERY, LeadQuery } from '../../../+core/model/lead';
 
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified'] as const;
 export const PAGE_SIZES = [10, 20, 50] as const;
