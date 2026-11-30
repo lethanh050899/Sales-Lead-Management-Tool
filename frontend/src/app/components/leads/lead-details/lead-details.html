@@ -5,7 +5,7 @@
   >Back to lead inbox</a
 >
 <h1 class="mt-6 text-3xl font-bold">Lead details</h1>
-<p class="mt-2 break-words text-sm text-slate-500">Lead reference: {{ leadId() }}</p>
+<p class="mt-2 break-words text-sm text-slate-600">Lead reference: {{ leadId() }}</p>
 @if (detail().status === 'loading') {
   <p role="status" class="mt-6">Loading lead details…</p>
 }
@@ -45,7 +45,7 @@
       </div>
       <dl class="mt-6 grid min-w-0 gap-5 sm:grid-cols-2">
         <div class="min-w-0">
-          <dt class="text-sm text-slate-500">Email</dt>
+          <dt class="text-sm text-slate-600">Email</dt>
           <dd class="mt-1 break-words">
             <a
               [href]="'mailto:' + lead.email"
@@ -55,7 +55,7 @@
           </dd>
         </div>
         <div>
-          <dt class="text-sm text-slate-500">Phone</dt>
+          <dt class="text-sm text-slate-600">Phone</dt>
           <dd class="mt-1">
             <a
               [href]="'tel:' + lead.phone"
@@ -65,21 +65,21 @@
           </dd>
         </div>
         <div class="min-w-0">
-          <dt class="text-sm text-slate-500">Vehicle interest</dt>
+          <dt class="text-sm text-slate-600">Vehicle interest</dt>
           <dd class="mt-1 break-words">{{ lead.vehicleInterest }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-slate-500">Source</dt>
+          <dt class="text-sm text-slate-600">Source</dt>
           <dd class="mt-1">{{ lead.source }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-slate-500">Received</dt>
+          <dt class="text-sm text-slate-600">Received</dt>
           <dd class="mt-1">
             <time [attr.datetime]="lead.receivedAt">{{ lead.receivedAt | date: 'medium' }}</time>
           </dd>
         </div>
         <div class="min-w-0 sm:col-span-2">
-          <dt class="text-sm text-slate-500">Original message</dt>
+          <dt class="text-sm text-slate-600">Original message</dt>
           <dd class="mt-1 break-words whitespace-pre-wrap">{{ lead.message }}</dd>
         </div>
       </dl>
@@ -91,7 +91,7 @@
       class="mt-8"
     >
       <h2 id="activity-heading" class="text-2xl font-semibold">Follow-up activity</h2>
-      <p class="mt-1 text-sm text-slate-500">
+      <p class="mt-1 text-sm text-slate-600">
         Oldest to newest · times shown in your local timezone
       </p>
       @if (history().status === 'loading') {
@@ -126,7 +126,7 @@
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-semibold">{{ activity.type | titlecase }}</h3>
-                <time class="text-sm text-slate-500" [attr.datetime]="activity.createdAt">{{
+                <time class="text-sm text-slate-600" [attr.datetime]="activity.createdAt">{{
                   activity.createdAt | date: 'medium'
                 }}</time>
               </div>

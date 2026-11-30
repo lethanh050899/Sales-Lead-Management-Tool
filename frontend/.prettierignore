@@ -2,3 +2,5 @@ node_modules/
 dist/
 .angular/
 package-lock.json
+test-results/
+playwright-report/

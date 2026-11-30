@@ -65,6 +65,8 @@ First startup creates ignored `backend/db.json` from `backend/seed.json`. Writes
 
 ## Verify
 
+Browser accessibility and keyboard checks: `npm run test:a11y --prefix frontend` (install Chromium first with `cd frontend` then `npx playwright install chromium`). See [accessibility verification](docs/accessibility.md) for coverage, screenshots, and review limits.
+
 ```sh
 npm run build
 npm run test:backend

@@ -10,7 +10,8 @@
     "lint": "eslint src --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:ci": "ng test --watch=false"
+    "test:ci": "ng test --watch=false",
+    "test:a11y": "playwright test"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -28,7 +29,9 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",

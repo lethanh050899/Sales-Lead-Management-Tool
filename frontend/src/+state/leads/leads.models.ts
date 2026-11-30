@@ -7,7 +7,7 @@ export interface LeadQuery {
   pageSize: number;
 }
 
-export const INITIAL_QUERY: LeadQuery = { search: '', status: '', page: 1, pageSize: 20 };
+export const INITIAL_QUERY: LeadQuery = { search: '', status: '', page: 1, pageSize: 10 };
 
 export interface LeadPage {
   items: Lead[];

@@ -54,6 +54,32 @@ describe('Inbox', () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it('starts with one request whose page size matches the displayed default', () => {
+    expect(api.list).toHaveBeenCalledExactlyOnceWith({
+      search: '',
+      status: '',
+      page: 1,
+      pageSize: 10,
+    });
+    expect((element().querySelector('#page-size') as HTMLSelectElement).value).toBe('10');
+    flush();
+  });
+
+  it('initializes saved page size before making the first request', async () => {
+    await router.navigateByUrl('/leads/lead-1');
+    api.list.mockClear();
+    await router.navigateByUrl('/leads?pageSize=50');
+    harness.detectChanges();
+    expect(api.list).toHaveBeenCalledExactlyOnceWith({
+      search: '',
+      status: '',
+      page: 1,
+      pageSize: 50,
+    });
+    flush();
+    expect((element().querySelector('#page-size') as HTMLSelectElement).value).toBe('50');
+  });
+
   it('shows loading, then customer, vehicle, status, source and received time', () => {
     expect(element().textContent).toContain('Loading leads');
     expect(element().querySelector('[aria-busy="true"]')).toBeTruthy();
@@ -123,16 +149,16 @@ describe('Inbox', () => {
       search: 'Alex',
       status: '',
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
     });
     flush();
   });
   it('pages through results and disables next at the final page', async () => {
-    flush([lead], 21);
+    flush([lead], 11);
     button('Next').click();
     await harness.fixture.whenStable();
-    expect(api.list).toHaveBeenLastCalledWith({ search: '', status: '', page: 2, pageSize: 20 });
-    flush([lead], 21);
+    expect(api.list).toHaveBeenLastCalledWith({ search: '', status: '', page: 2, pageSize: 10 });
+    flush([lead], 11);
     expect(button('Next').disabled).toBe(true);
     expect(button('Previous').disabled).toBe(false);
     button('Previous').click();
@@ -152,7 +178,7 @@ describe('Inbox', () => {
   it('normalizes invalid URL parameters to safe query defaults', async () => {
     await router.navigateByUrl('/leads?page=-1&pageSize=1000&status=invalid');
     const component = harness.routeDebugElement!.componentInstance as Inbox;
-    expect(component.query()).toEqual({ search: '', status: '', page: 1, pageSize: 20 });
+    expect(component.query()).toEqual({ search: '', status: '', page: 1, pageSize: 10 });
     flush();
   });
   it('offers retry after a read failure without losing filters', async () => {

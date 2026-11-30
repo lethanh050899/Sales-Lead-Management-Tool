@@ -3,7 +3,7 @@
     <h1 class="text-3xl font-bold tracking-tight">Lead inbox</h1>
     <p class="mt-2 text-slate-600">Incoming enquiries from your dealership website.</p>
   </div>
-  <p class="text-sm text-slate-500">Newest received first</p>
+  <p class="text-sm text-slate-600">Newest received first</p>
 </div>
 <section
   aria-label="Lead inbox filters"
@@ -30,7 +30,9 @@
     >
       <option value="">All statuses</option>
       @for (status of statuses; track status) {
-        <option [value]="status">{{ status | leadStatusLabel }}</option>
+        <option [value]="status" [selected]="status === query().status">
+          {{ status | leadStatusLabel }}
+        </option>
       }
     </select>
   </div>
@@ -43,7 +45,7 @@
       class="w-full rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-blue-700"
     >
       @for (size of pageSizes; track size) {
-        <option [value]="size">{{ size }}</option>
+        <option [value]="size" [selected]="size === query().pageSize">{{ size }}</option>
       }
     </select>
   </div>
@@ -93,7 +95,7 @@
         </h2>
         <p class="mt-1 font-medium break-words">{{ lead.vehicleInterest }}</p>
         <p class="mt-2 break-words text-slate-600">{{ lead.message }}</p>
-        <p class="mt-4 text-sm text-slate-500">
+        <p class="mt-4 text-sm text-slate-600">
           {{ lead.source }} ·
           <time [attr.datetime]="lead.receivedAt">{{ lead.receivedAt | date: 'medium' }}</time>
         </p>
@@ -117,7 +119,7 @@
         </button>
       } @else {
         <p>No incoming leads.</p>
-        <p class="mt-2 text-sm text-slate-500">Website enquiries will appear here.</p>
+        <p class="mt-2 text-sm text-slate-600">Website enquiries will appear here.</p>
       }
     </div>
   }
