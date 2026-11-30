@@ -1,7 +1,7 @@
 ﻿import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import type { LeadPage } from '../../../+state/leads/leads.models';
 import { LeadsService } from '../../../+state/leads/leads.service';
 import { routes } from '../../app.routes';
@@ -21,7 +21,11 @@ const lead = {
 
 describe('Inbox', () => {
   let response: Subject<LeadPage>;
-  let api: { list: ReturnType<typeof vi.fn> };
+  let api: {
+    list: ReturnType<typeof vi.fn>;
+    detail: ReturnType<typeof vi.fn>;
+    activities: ReturnType<typeof vi.fn>;
+  };
   let harness: RouterTestingHarness;
   let router: Router;
   const element = () => harness.routeNativeElement!;
@@ -35,6 +39,8 @@ describe('Inbox', () => {
     )!;
   beforeEach(async () => {
     api = {
+      detail: vi.fn(() => of(lead)),
+      activities: vi.fn(() => of([])),
       list: vi.fn(() => {
         response = new Subject<LeadPage>();
         return response.asObservable();
@@ -53,7 +59,7 @@ describe('Inbox', () => {
     expect(element().querySelector('[aria-busy="true"]')).toBeTruthy();
     flush();
     const card = element().querySelector('article')!;
-    for (const text of ['Alex Morgan', 'Corolla', 'new', 'Website'])
+    for (const text of ['Alex Morgan', 'Corolla', 'New', 'Website'])
       expect(card.textContent).toContain(text);
     expect(card.querySelector('time')?.getAttribute('datetime')).toBe(lead.receivedAt);
     expect(element().textContent).toContain('Newest received first');

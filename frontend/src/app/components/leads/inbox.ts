@@ -5,10 +5,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LeadsFacade } from '../../../+state/leads/leads.facade';
 import type { LeadQuery } from '../../../+state/leads/leads.models';
 import { inboxQueryParams, LEAD_STATUSES, PAGE_SIZES, readInboxQuery } from './inbox-query';
+import { LeadStatusLabelPipe, LeadStatusClassPipe } from '../../../+core/pipes/lead-status.pipe';
 
 @Component({
   selector: 'app-inbox',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, LeadStatusLabelPipe, LeadStatusClassPipe],
   providers: [LeadsFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inbox.html',
