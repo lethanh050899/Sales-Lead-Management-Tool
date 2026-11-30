@@ -1,0 +1,8 @@
+<a
+  routerLink="/leads"
+  [queryParams]="inboxParams()"
+  class="rounded text-blue-700 underline focus-visible:outline-2 focus-visible:outline-offset-2"
+  >Back to lead inbox</a
+>
+<h1 class="mt-6 text-3xl font-bold">Lead details</h1>
+<p class="mt-2 text-slate-600">Lead reference: {{ leadId() }}</p>

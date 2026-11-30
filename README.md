@@ -42,7 +42,9 @@ For future details and activity screens, call `selectLead(id)`, `saveActivity({ 
 
 ## Application scope
 
-The frontend includes a lazy-loaded inbox with typed HTTP access, loading, empty, and error states. The API supports lead reads and validated activity creation. Details and activity form screens remain planned in [plan.md](plan.md). See [workflow diagrams](docs/workflow.md).
+The frontend includes a lazy-loaded responsive inbox with debounced search, status filters, page-size selection, pagination, and newest-first lead cards. Loading, empty inbox, no matches, out-of-range page, and retry states are handled. The API supports lead reads and validated activity creation. The `/leads/:leadId` route currently shows a navigation shell; full lead details/history and the activity form remain planned in [plan.md](plan.md). See [workflow diagrams](docs/workflow.md).
+
+Inbox URLs preserve `q`, `status`, `page`, and `pageSize`, for example `/leads?q=Alex&status=new&page=1&pageSize=10`. Search waits 300 ms before requesting results; changing search, status, or page size resets to page 1. Search updates replace browser history to avoid an entry per keystroke. Selecting a customer name carries the query to the details route, and its back link restores the same inbox view. Page sizes are 10, 20, and 50; invalid URL values fall back to safe defaults. The cards use one column on small screens and two on wider screens, with wrapping controls and visible keyboard focus.
 
 ## Planned user experience sequence
 

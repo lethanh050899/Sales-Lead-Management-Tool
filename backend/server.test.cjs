@@ -20,14 +20,21 @@ test('validates activities, rejects duplicates, persists across restart', async 
   const post = (base, body) => fetch(`${base}/activities`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   try {
     let base = await start();
-    assert.equal((await fetch(`${base}/leads`).then(r => r.json())).length, seed.leads.length);
+    assert.equal((await fetch(`${base}/leads`).then(r => r.json())).length, Math.min(20, seed.leads.length));
     const page = await fetch(`${base}/leads?_page=2&_limit=1`);
     assert.equal(page.headers.get('X-Total-Count'), String(seed.leads.length));
     assert.equal((await page.json())[0].id, 'lead-2');
     const filtered = await fetch(`${base}/leads?q=Taylor&status=new`).then(r => r.json());
     assert.deepEqual(filtered.map(lead => lead.id), ['lead-4']);
     const sorted = await fetch(`${base}/leads?_sort=receivedAt&_order=asc`).then(r => r.json());
-    assert.equal(sorted[0].id, 'lead-4');
+    assert.equal(sorted[0].id, [...seed.leads].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt))[0].id);
+    const paginationIds = [];
+    for (let pageNumber = 1; pageNumber <= Math.ceil(seed.leads.length / 10); pageNumber++) {
+      const rows = await fetch(`${base}/leads?_page=${pageNumber}&_limit=10`).then(r => r.json());
+      paginationIds.push(...rows.map(row => row.id));
+    }
+    assert.equal(paginationIds.length, seed.leads.length);
+    assert.equal(new Set(paginationIds).size, seed.leads.length);
     assert.equal((await fetch(`${base}/leads/lead-1`).then(r => r.json())).customerName, 'Alex Morgan');
     assert.equal((await fetch(`${base}/leads/missing`)).status, 404);
     assert.equal((await fetch(`${base}/activities?leadId=missing`)).status, 404);
