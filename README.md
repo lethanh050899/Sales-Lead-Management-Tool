@@ -30,7 +30,15 @@ npm test
 npm run build
 ```
 
-Run `npm run format --prefix frontend` to apply Prettier formatting. Angular-aware ESLint checks TypeScript and template accessibility. The test command runs frontend tests once, followed by backend integration tests. One facade test remains explicitly TODO until that feature is implemented.
+Run `npm run format --prefix frontend` to apply Prettier formatting. Angular-aware ESLint checks TypeScript and template accessibility. The test command runs frontend tests once, followed by backend integration tests.
+
+### Lead data and state
+
+`LeadsService` exposes typed paginated lead reads, lead details, ordered activity history, activity lookup, and activity creation. Override the `API_CONFIG` injection token from `src/+core/api/api-config.ts` to change the API base URL or read retry settings. The default uses `/api` and retries a read once after 300 ms for network failures or HTTP 502/503/504. Writes never retry automatically. UI errors use a safe normalized code and message rather than displaying raw backend responses.
+
+`LeadsFacade` is scoped to the component that provides it. Its read-only signals expose explicit idle/loading/success/empty/error states, pagination totals, selected lead details, history, and save results. `search()` debounces requests for 300 ms and immediately cancels older reads. `setQuery()` and `reload()` run immediately. `selectLead()` cancels previous detail/history requests; Angular destruction cancels subscriptions and timers. The inbox consumes facade signals instead of managing HTTP subscriptions.
+
+For future details and activity screens, call `selectLead(id)`, `saveActivity({ type, notes })`, and `retrySave()`. Failed saves retain the pending payload and ID; the form should retain its input until `saveState` reports success. Conflict responses trigger a lookup and content comparison before accepting an existing save. Selection changes clear pending state; cancellation of a write cannot undo a server-side save, so reopening a lead reloads persisted history. Confirmed saves are merged by ID so a late history read cannot erase them.
 
 ## Application scope
 
@@ -38,7 +46,7 @@ The frontend includes a lazy-loaded inbox with typed HTTP access, loading, empty
 
 ## Planned user experience sequence
 
-This sequence describes the target workflow in [plan.md](plan.md), including the planned feature state, details view, activity form, and diagnostics.
+This sequence describes the target workflow in [plan.md](plan.md). Feature state and HTTP services are implemented; details and activity form screens and full diagnostics remain planned.
 
 ```mermaid
 sequenceDiagram
@@ -164,4 +172,4 @@ The integration test uses an isolated temporary database. Lockfiles are committe
 
 Frontend components live in `frontend/src/app/components/leads`; API access lives in `frontend/src/+state/leads/leads.service.ts`. Each component uses separate `.ts`, `.spec.ts`, `.scss`, and `.html` files. Run unit tests with `npm test --prefix frontend -- --watch=false`. The development proxy forwards `/api` to port 3000. Production hosting needs an equivalent proxy and SPA route fallback. API diagnostics record method, resource, status, and duration without customer data.
 
-This single-process local mock has no authentication or production concurrency guarantees. Frontend interaction tests and the remaining user journeys are future implementation tickets.
+This single-process local mock has no authentication or production concurrency guarantees. Full end-to-end browser tests and the remaining user journeys are future implementation tickets.

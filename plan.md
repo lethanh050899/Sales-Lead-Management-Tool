@@ -58,6 +58,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 3. Build typed data access and feature state
 
+**Status:** Complete. Typed models, injectable API configuration, normalized errors, paginated reads, component-scoped facade state, stale-request cancellation, debounced search, bounded transient read retries, and deliberate save retries with stable IDs are implemented. Focused HTTP, state, and component tests verify the behavior.
+
 **Work:** Add domain models, injectable API configuration, typed HTTP services, and feature state for list queries, detail reads, activity reads, and saves. Normalize errors for the UI, cancel stale search requests, and clean up subscriptions. Retry only appropriate transient read failures; preserve submission IDs for deliberate write retries.
 
 **Acceptance criteria:** Components access data through services. Loading, success, empty, and error states are explicit. A stale request cannot overwrite newer search results. Focused tests cover error mapping and request/state behavior.
