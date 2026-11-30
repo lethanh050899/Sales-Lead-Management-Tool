@@ -1,15 +1,31 @@
-﻿    <h1>Lead inbox</h1>
-    <p>Incoming enquiries from your dealership website.</p>
-    @if (loading()) { <p role="status">Loading leads…</p> }
-    @if (error()) { <p role="alert">{{ error() }}</p><button (click)="load()">Try again</button> }
-    @for (lead of leads(); track lead.id) {
-      <article>
-        <span>{{ lead.status }}</span>
-        <h2>{{ lead.customerName }}</h2>
-        <p>{{ lead.vehicleInterest }}</p>
-        <p>{{ lead.message }}</p>
-        <small>{{ lead.source }} · {{ lead.receivedAt | date:'medium' }}</small>
-      </article>
-    } @empty {
-      @if (!loading() && !error()) { <p>No incoming leads.</p> }
-    }
+﻿<h1 class="text-3xl font-bold tracking-tight">Lead inbox</h1>
+<p class="mt-2 text-slate-600">Incoming enquiries from your dealership website.</p>
+@if (loading()) {
+  <p class="mt-6" role="status">Loading leads…</p>
+}
+@if (error()) {
+  <p class="mt-6 text-red-700" role="alert">{{ error() }}</p>
+  <button
+    class="mt-3 cursor-pointer rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+    (click)="load()"
+  >
+    Try again
+  </button>
+}
+@for (lead of leads(); track lead.id) {
+  <article class="my-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <span class="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-800">{{
+      lead.status
+    }}</span>
+    <h2 class="mt-3 text-xl font-semibold">{{ lead.customerName }}</h2>
+    <p class="mt-1 font-medium">{{ lead.vehicleInterest }}</p>
+    <p class="mt-2 text-slate-600">{{ lead.message }}</p>
+    <small class="mt-4 block text-slate-500"
+      >{{ lead.source }} · {{ lead.receivedAt | date: 'medium' }}</small
+    >
+  </article>
+} @empty {
+  @if (!loading() && !error()) {
+    <p class="mt-6 text-slate-600">No incoming leads.</p>
+  }
+}

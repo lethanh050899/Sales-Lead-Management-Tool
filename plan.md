@@ -38,6 +38,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 
 ### 1. Establish Angular project and development workflow
 
+**Status:** Complete. Strict TypeScript and templates, lazy routing, Angular-aware ESLint, Prettier, unit test scripts, feature/shared/core folders, and Tailwind PostCSS styling are configured. Verification commands and local startup are documented in `README.md`.
+
 **Work:** Inspect any existing project conventions, scaffold or adapt the Angular application, configure strict TypeScript, routing, linting, formatting, and test scripts. Define feature folders for leads, shared UI, and core infrastructure. Document local startup commands.
 
 **Acceptance criteria:** A fresh checkout can install dependencies and start the application using documented commands. The application shell renders, and build, lint, and initial test commands pass.
@@ -45,6 +47,8 @@ Build a lightweight Angular web application that demonstrates how dealership sal
 **Dependencies:** None.
 
 ### 2. Implement mock API, seed data, and durable local storage
+
+**Status:** Complete. API contract and reset instructions are in `backend/README.md`. Verified with `npm run test:backend` using an isolated database, including restart persistence and explicit reset.
 
 **Work:** Configure the local JSON server, a representative fictional dataset, separate seed and working database files, reset tooling, and a combined development startup command. Implement and document the data contract, pagination, filtering, sorting, input validation, and duplicate-ID handling.
 

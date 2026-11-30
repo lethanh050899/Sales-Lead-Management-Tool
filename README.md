@@ -12,7 +12,27 @@ npm run dev
 
 Open http://localhost:4200. API: http://127.0.0.1:3000. Ctrl+C stops both.
 
-## Scope
+## Frontend conventions and checks
+
+TypeScript strict mode and Angular strict templates are enabled. Components keep separate `.ts`, `.spec.ts`, `.html`, and `.scss` files. Use Tailwind utility classes in templates; reserve component SCSS for styles that need it. Global Tailwind CSS is loaded from `frontend/src/styles.css` using `.postcssrc.json`, following the [official Angular integration](https://tailwindcss.com/docs/installation/framework-guides/angular).
+
+- `frontend/src/app/components/leads`: lead feature components.
+- `frontend/src/app/components/shared`: shared presentation components.
+- `frontend/src/+core/model`: shared domain models and core infrastructure boundary.
+- `frontend/src/+state/leads`: lead data access and feature state.
+
+From the repository root:
+
+```sh
+npm run lint
+npm run format:check
+npm test
+npm run build
+```
+
+Run `npm run format --prefix frontend` to apply Prettier formatting. Angular-aware ESLint checks TypeScript and template accessibility. The test command runs frontend tests once, followed by backend integration tests. One facade test remains explicitly TODO until that feature is implemented.
+
+## Application scope
 
 The frontend includes a lazy-loaded inbox with typed HTTP access, loading, empty, and error states. The API supports lead reads and validated activity creation. Details and activity form screens remain planned in [plan.md](plan.md). See [workflow diagrams](docs/workflow.md).
 
@@ -119,6 +139,8 @@ sequenceDiagram
 ```
 
 ## API
+
+See the [mock API contract](backend/README.md) for record fields, query defaults, validation, persistence, and reset behavior.
 
 - `GET /health`
 - `GET /leads?_page=1&_limit=20&_sort=receivedAt&_order=desc`

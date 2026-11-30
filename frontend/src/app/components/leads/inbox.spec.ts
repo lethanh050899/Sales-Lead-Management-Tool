@@ -21,11 +21,19 @@ describe('Inbox', () => {
     const fixture = TestBed.createComponent(Inbox);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="status"]')).toBeTruthy();
-    response.next([{
-      id: 'lead-1', customerName: 'Alex Morgan', email: 'alex@example.com', phone: '123',
-      vehicleInterest: 'Corolla', message: 'Test drive please', source: 'Website',
-      status: 'new', receivedAt: '2026-11-30T03:00:00Z',
-    }]);
+    response.next([
+      {
+        id: 'lead-1',
+        customerName: 'Alex Morgan',
+        email: 'alex@example.com',
+        phone: '123',
+        vehicleInterest: 'Corolla',
+        message: 'Test drive please',
+        source: 'Website',
+        status: 'new',
+        receivedAt: '2026-11-30T03:00:00Z',
+      },
+    ]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('article').textContent).toContain('Alex Morgan');
@@ -43,7 +51,9 @@ describe('Inbox', () => {
     const fixture = TestBed.createComponent(Inbox);
     response.error(new Error('Offline'));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Unable to load leads');
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'Unable to load leads',
+    );
     response = new Subject<Lead[]>();
     fixture.nativeElement.querySelector('button').click();
     fixture.detectChanges();

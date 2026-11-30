@@ -15,14 +15,21 @@ export class Inbox {
   readonly leads = signal<Lead[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+  }
   load() {
     this.loading.set(true);
     this.error.set('');
     this.api.list().subscribe({
-      next: leads => { this.leads.set(leads); this.loading.set(false); },
-      error: () => { this.error.set('Unable to load leads. Check that the mock API is running.'); this.loading.set(false); },
+      next: (leads) => {
+        this.leads.set(leads);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Unable to load leads. Check that the mock API is running.');
+        this.loading.set(false);
+      },
     });
   }
 }
-

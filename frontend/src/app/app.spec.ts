@@ -4,7 +4,10 @@ import { App } from './app';
 
 describe('App', () => {
   it('renders the workspace header and route outlet', async () => {
-    await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([])],
+    }).compileComponents();
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('header').textContent).toContain('Sales workspace');
